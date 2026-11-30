@@ -57,7 +57,7 @@ class AccountCheckOrchestrator @Inject() (
           EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](None: Option[String])
 
         // HMRC-PT enrolment found on a different credential than the logged in one
-        case Some(credId)                                    => EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](Some(credId): Option[String])
+        case Some(credId) => EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](Some(credId): Option[String])
 
         // No HMRC-PT enrolment found on any credential
         case None =>

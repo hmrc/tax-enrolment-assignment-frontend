@@ -68,7 +68,7 @@ class AccountMongoDetailsAction @Inject() (
 )(implicit val executionContext: ExecutionContext, crypto: TENCrypto)
     extends AccountMongoDetailsActionTrait
     with RedirectHelper {
-  implicit val baseLogger: Logger = Logger(this.getClass.getName)
+  implicit val baseLogger: Logger                                         = Logger(this.getClass.getName)
   override protected def refine[A](
     request: RequestWithUserDetailsFromSession[A]
   ): Future[Either[Result, RequestWithUserDetailsFromSessionAndMongo[A]]] = accountDetailsFromMongo(request)

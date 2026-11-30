@@ -173,7 +173,7 @@ trait WireMockHelper extends Eventually with BeforeAndAfterAll with BeforeAndAft
     queryParamValue: String,
     status: Integer,
     responseBody: String
-  ): StubMapping =
+  ): StubMapping                                                                                                   =
     server.stubFor(
       get(urlPathEqualTo(url))
         .withQueryParam(queryParamKey, equalTo(queryParamValue))

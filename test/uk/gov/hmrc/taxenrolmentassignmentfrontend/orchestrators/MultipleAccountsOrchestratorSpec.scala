@@ -564,7 +564,7 @@ class MultipleAccountsOrchestratorSpec extends BaseSpec {
     }
   }
 
-  "getDetailsForKeepAccessToSA" when {
+  "getDetailsForKeepAccessToSA" when
     all_account_types.foreach { accountType =>
       s"the user has an account type of $accountType" should {
         if (accountType == SA_ASSIGNED_TO_OTHER_USER) {
@@ -608,9 +608,8 @@ class MultipleAccountsOrchestratorSpec extends BaseSpec {
         }
       }
     }
-  }
 
-  "handleKeepAccessToSAChoice" when {
+  "handleKeepAccessToSAChoice" when
     all_account_types.foreach { accountType =>
       s"the user has an account type of $accountType" should {
         if (accountType == SA_ASSIGNED_TO_OTHER_USER) {
@@ -671,7 +670,6 @@ class MultipleAccountsOrchestratorSpec extends BaseSpec {
         }
       }
     }
-  }
   s"getSAAndCADetails" when {
     s"the accountType $SA_ASSIGNED_TO_OTHER_USER, account has SA in the current session"                              should {
       "return a CADetailsSADetailsIfExists for the account details" in {

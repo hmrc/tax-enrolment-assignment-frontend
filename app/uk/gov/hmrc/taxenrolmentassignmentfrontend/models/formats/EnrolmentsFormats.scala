@@ -26,5 +26,5 @@ object EnrolmentsFormats {
   implicit def jsonBodyWritable[T](implicit
     writes: Writes[T],
     jsValueBodyWritable: BodyWritable[JsValue]
-  ): BodyWritable[T] = jsValueBodyWritable.map(writes.writes)
+  ): BodyWritable[T]                                                          = jsValueBodyWritable.map(writes.writes)
 }

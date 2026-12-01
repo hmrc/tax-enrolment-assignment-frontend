@@ -31,11 +31,10 @@ class MessagesSpec extends BaseSpec {
   private val welshMessages   = parseMessages("conf/messages.cy")
 
   "All message files" should {
-    "have the same set of keys" in {
+    "have the same set of keys" in
       withClue(describeMismatch(englishMessages.keySet, welshMessages.keySet)) {
         welshMessages.keySet shouldBe englishMessages.keySet
       }
-    }
 
     "have a non-empty message for each key" in {
       assertNonEmpty("English", englishMessages)

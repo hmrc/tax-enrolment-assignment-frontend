@@ -17,6 +17,23 @@ lazy val scoverageSettings: Seq[Setting[?]] = {
     ScoverageKeys.coverageHighlighting := true
   )
 }
+lazy val sharedScalacOptions: Seq[String] = Seq(
+  "-unchecked",
+  "-feature",
+  "-language:noAutoTupling",
+  "-Werror",
+  "-Wconf:msg=unused import&src=.*views/.*:s",
+  "-Wconf:msg=unused import&src=<empty>:s",
+  "-Wconf:msg=unused&src=.*RoutesPrefix\\.scala:s",
+  "-Wconf:msg=unused&src=.*Routes\\.scala:s",
+  "-Wconf:msg=unused&src=.*ReverseRoutes\\.scala:s",
+  "-Wconf:msg=unused&src=.*JavaScriptReverseRoutes\\.scala:s",
+  "-Wconf:msg=other-match-analysis:s",
+  "-Wconf:msg=Flag.*repeatedly:s",
+  "-Wconf:src=routes/.*:s",
+  "-Wconf:msg=deprecation&src=views/.*:s" // should be removed after the UI is upgraded to use HmrcStandardPage
+)
+
 lazy val microservice = Project(appName, file("."))
   .enablePlugins(play.sbt.PlayScala, SbtDistributablesPlugin)
   .disablePlugins(JUnitXmlReportPlugin) //Required to prevent https://github.com/scalatest/scalatest/issues/1427
@@ -25,24 +42,7 @@ lazy val microservice = Project(appName, file("."))
     scoverageSettings,
     libraryDependencies ++= AppDependencies.all
   )
-  .settings(
-    scalacOptions ++= Seq(
-      "-unchecked",
-      "-feature",
-      "-language:noAutoTupling",
-      "-Werror",
-      "-Wconf:msg=unused import&src=.*views/.*:s",
-      "-Wconf:msg=unused import&src=<empty>:s",
-      "-Wconf:msg=unused&src=.*RoutesPrefix\\.scala:s",
-      "-Wconf:msg=unused&src=.*Routes\\.scala:s",
-      "-Wconf:msg=unused&src=.*ReverseRoutes\\.scala:s",
-      "-Wconf:msg=unused&src=.*JavaScriptReverseRoutes\\.scala:s",
-      "-Wconf:msg=other-match-analysis:s",
-      "-Wconf:msg=Flag.*repeatedly:s",
-      "-Wconf:src=routes/.*:s",
-      "-Wconf:msg=deprecation&src=views/.*:s" // should be removed after the UI is upgraded to use HmrcStandardPage
-    )
-  )
+  .settings(scalacOptions ++= sharedScalacOptions)
   .settings(routesImport ++= Seq("uk.gov.hmrc.play.bootstrap.binders.RedirectUrl"))
 
 
@@ -56,7 +56,9 @@ lazy val it = project
   .dependsOn(microservice % "test->test")
   .settings(
     libraryDependencies ++= AppDependencies.test,
-    DefaultBuildSettings.itSettings()
+    DefaultBuildSettings.itSettings(),
+    scalacOptions ++= sharedScalacOptions,
+    scalacOptions --= Seq("-Wdead-code", "-Wvalue-discard")
   )
 
 TwirlKeys.templateImports ++= Seq(

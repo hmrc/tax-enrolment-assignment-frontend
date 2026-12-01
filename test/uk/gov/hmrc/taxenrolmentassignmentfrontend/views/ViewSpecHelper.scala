@@ -73,13 +73,12 @@ trait ViewSpecHelper extends BaseSpec {
         technicalHelpLink
           .text() shouldBe "Is this page not working properly? (opens in new tab)"
       }
-      "has expected href" in {
+      "has expected href" in
         assert(
           technicalHelpLink
             .attr("href")
             .contains("/contact/report-technical-problem")
         )
-      }
     }
   }
 

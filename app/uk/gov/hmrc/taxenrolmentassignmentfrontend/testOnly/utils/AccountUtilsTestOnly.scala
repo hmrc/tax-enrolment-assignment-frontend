@@ -40,20 +40,21 @@ class AccountUtilsTestOnly @Inject() (
 )(implicit ec: ExecutionContext)
     extends Logging {
 
-  def deleteAccountsLinkedToNino(account: AccountDetailsTestOnly)(implicit hc: HeaderCarrier): TEAFResult[Unit] =
+  def deleteAccountsLinkedToNino(account: AccountDetailsTestOnly, credIdsToKeep: Set[String])(implicit
+    hc: HeaderCarrier
+  ): TEAFResult[Unit] =
     EitherT[Future, TaxEnrolmentAssignmentErrors, List[String]](
       usersGroupsSearchConnector.getAllCredIdsByNino(account.nino.nino).value.map {
-        case Right(credIds) => Right(credIds.map(_.credId).distinct.toList)
+        case Right(credIds) => Right(credIds.map(_.credId).distinct.filterNot(credIdsToKeep.contains).toList)
         case Left(error)    =>
           logger.warn(s"Could not look up existing accounts for NINO ${account.nino.nino}, skipping clean-up: $error")
           Right(List.empty[String])
       }
     )
       .flatMap { credIds =>
-        credIds
-          .map(credId => deleteAccountDetails(account.copy(user = account.user.copy(credId = credId))))
-          .sequence
-          .map(_ => ())
+        credIds.foldLeft(EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](())) { (previous, credId) =>
+          previous.flatMap(_ => deleteAccountDetails(account.copy(user = account.user.copy(credId = credId))))
+        }
       }
 
   def deleteAccountDetails(account: AccountDetailsTestOnly)(implicit hc: HeaderCarrier): TEAFResult[Unit] =

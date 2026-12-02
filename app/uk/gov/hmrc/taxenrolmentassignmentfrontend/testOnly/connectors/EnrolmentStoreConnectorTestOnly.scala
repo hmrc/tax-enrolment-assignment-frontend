@@ -81,7 +81,7 @@ class EnrolmentStoreConnectorTestOnly @Inject() (httpClient: HttpClientV2, appCo
 
   // ES1
   def getGroupsFromEnrolment(enrolmentKey: String)(implicit hc: HeaderCarrier): TEAFResult[List[String]] = {
-    val url = s"${appConfig.EACD_BASE_URL}/enrolment-store/enrolments/$enrolmentKey/groups"
+    val url = s"${appConfig.EACD_BASE_URL}/enrolment-store/enrolments/$enrolmentKey/groups?ignore-assignments=true"
     EitherT(
       httpClient.get(url"$url").execute[Either[UpstreamErrorResponse, HttpResponse]]
     )

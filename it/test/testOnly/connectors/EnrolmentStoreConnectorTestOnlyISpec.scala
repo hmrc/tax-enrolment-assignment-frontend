@@ -294,7 +294,7 @@ class EnrolmentStoreConnectorTestOnlyISpec extends IntegrationSpecBase {
       }
 
       "response is OK" in {
-        stubGet(apiUrl, Status.OK, responseBody)
+        stubGetWithQueryParam(apiUrl, "ignore-assignments", "true", Status.OK, responseBody)
         whenReady(connector.getGroupsFromEnrolment(enrolmentKey).value) { response =>
           response shouldBe Right(
             List(

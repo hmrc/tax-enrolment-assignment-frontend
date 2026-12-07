@@ -502,12 +502,7 @@ class TestOnlyControllerSpec extends BaseSpec {
       when(mockFileHelper.loadFile(s"${nino.nino}.json"))
         .thenReturn(Success(Json.toJson(oneLoginAccount)))
 
-      when(
-        mockAccountUtilsTestOnly
-          .deleteAccountsLinkedToNino(ameq(oneLoginAccount), ameq(Set(oneLoginAccount.user.credId)))(
-            any()
-          )
-      )
+      when(mockAccountUtilsTestOnly.deleteAccountsLinkedToNino(ameq(oneLoginAccount))(any()))
         .thenReturn(EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](()))
 
       when(mockAccountUtilsTestOnly.deleteAccountDetails(ameq(oneLoginAccount))(any()))
@@ -521,6 +516,7 @@ class TestOnlyControllerSpec extends BaseSpec {
       status(result) mustBe OK
 
       val captor: ArgumentCaptor[AccountDetailsTestOnly] = ArgumentCaptor.forClass(classOf[AccountDetailsTestOnly])
+      verify(mockAccountUtilsTestOnly).deleteAccountsLinkedToNino(ameq(oneLoginAccount))(any())
       verify(mockAccountUtilsTestOnly, atLeastOnce()).insertAccountDetails(captor.capture())(any())
 
       val insertedForThisNino = captor.getAllValues.asScala.toList.filter(_.nino == nino)
@@ -529,13 +525,6 @@ class TestOnlyControllerSpec extends BaseSpec {
       inserted.user.credId must not be oneLoginAccount.user.credId
       inserted.user.credId must fullyMatch regex "[1-9][0-9]{15}"
       inserted.copy(user = inserted.user.copy(credId = oneLoginAccount.user.credId)) mustBe oneLoginAccount
-
-      val order = org.mockito.Mockito.inOrder(mockAccountUtilsTestOnly)
-      order.verify(mockAccountUtilsTestOnly).deleteAccountDetails(ameq(oneLoginAccount))(any())
-      order
-        .verify(mockAccountUtilsTestOnly)
-        .deleteAccountsLinkedToNino(ameq(oneLoginAccount), ameq(Set(oneLoginAccount.user.credId)))(any())
-      order.verify(mockAccountUtilsTestOnly).insertAccountDetails(ameq(inserted))(any())
     }
     "create bad request when given no form data" in {
 

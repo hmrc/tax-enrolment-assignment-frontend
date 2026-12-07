@@ -16,15 +16,13 @@
 
 package uk.gov.hmrc.taxenrolmentassignmentfrontend.testOnly.controllers
 
-import cats.data.EitherT
 import cats.implicits.toTraverseOps
 import play.api.libs.json.{JsArray, JsResultException, Json}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
 import uk.gov.hmrc.http.{Authorization, HeaderCarrier}
-import uk.gov.hmrc.service.TEAFResult
 import uk.gov.hmrc.taxenrolmentassignmentfrontend.controllers.actions.AuthJourney
 import uk.gov.hmrc.taxenrolmentassignmentfrontend.controllers.helpers.TEAFrontendController
-import uk.gov.hmrc.taxenrolmentassignmentfrontend.errors.{TaxEnrolmentAssignmentErrors, UpstreamError, UpstreamUnexpected2XX}
+import uk.gov.hmrc.taxenrolmentassignmentfrontend.errors.{UpstreamError, UpstreamUnexpected2XX}
 import uk.gov.hmrc.taxenrolmentassignmentfrontend.logging.EventLoggerService
 import uk.gov.hmrc.taxenrolmentassignmentfrontend.logging.LoggingEvent.*
 import uk.gov.hmrc.taxenrolmentassignmentfrontend.services.EACDService
@@ -159,25 +157,26 @@ class TestOnlyController @Inject() (
       }
     }
 
-    val scenarioCredIds = accounts.map(_.user.credId).toSet
-
     (for {
-      _ <- inSequence(accounts)(account => accountUtilsTestOnly.deleteAccountDetails(account))
-      _ <- inSequence(accounts.distinctBy(_.nino))(account =>
-             accountUtilsTestOnly.deleteAccountsLinkedToNino(account, scenarioCredIds)
-           )
-      _ <- inSequence(freshAccounts)(account => accountUtilsTestOnly.insertAccountDetails(account))
+      _ <- accounts
+             .distinctBy(_.nino)
+             .map(account => accountUtilsTestOnly.deleteAccountsLinkedToNino(account))
+             .sequence
+      _ <- accounts
+             .zip(freshAccounts)
+             .map { case (account, freshAccount) =>
+               for {
+                 _ <- accountUtilsTestOnly.deleteAccountDetails(account)
+                 _ <- accountUtilsTestOnly.insertAccountDetails(freshAccount)
+               } yield ()
+             }
+             .sequence
     } yield ())
       .fold(
         error => InternalServerError(error.toString),
         _ => Ok(successPage(freshAccounts, appConfigTestOnly)(request, request2Messages))
       )
   }
-
-  private def inSequence[A](items: List[A])(f: A => TEAFResult[Unit]): TEAFResult[Unit] =
-    items.foldLeft(EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](())) { (previous, item) =>
-      previous.flatMap(_ => f(item))
-    }
 
   def extractData(file: String): List[AccountDetailsTestOnly] =
     fileHelper.loadFile(s"$file.json") match {

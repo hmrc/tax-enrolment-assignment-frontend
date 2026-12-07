@@ -264,22 +264,21 @@ class AccountUtilsTestOnlySpec extends BaseSpec {
         .thenReturn(EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](()))
     }
 
-    "delete the details of every account linked to the NINO, except the ones to keep" in {
+    "delete the details of every account linked to the NINO" in {
       when(mockUsersGroupsSearchConnector.getAllCredIdsByNino(ameq(linkedNino.nino))(any(), any()))
         .thenReturn(
           EitherT.rightT[Future, TaxEnrolmentAssignmentErrors](
             Seq(
               IdentityProviderWithCredId("linkedCredId1", ONE_LOGIN),
               IdentityProviderWithCredId("linkedCredId2", SCP),
-              IdentityProviderWithCredId("linkedCredId1", ONE_LOGIN),
-              IdentityProviderWithCredId("scenarioCredId", ONE_LOGIN)
+              IdentityProviderWithCredId("linkedCredId1", ONE_LOGIN)
             )
           )
         )
       stubDeleteAccountDetails("linkedCredId1")
       stubDeleteAccountDetails("linkedCredId2")
 
-      val result = sut.deleteAccountsLinkedToNino(account, Set("scenarioCredId")).value.futureValue
+      val result = sut.deleteAccountsLinkedToNino(account).value.futureValue
 
       result mustBe Right(())
       verify(mockIdentityVerificationConnectorTestOnly).deleteCredId("linkedCredId1")
@@ -294,7 +293,7 @@ class AccountUtilsTestOnlySpec extends BaseSpec {
       when(mockUsersGroupsSearchConnector.getAllCredIdsByNino(ameq(otherNino.nino))(any(), any()))
         .thenReturn(EitherT.leftT[Future, Seq[IdentityProviderWithCredId]](UnexpectedResponseFromUsersGroupsSearch))
 
-      val result = sut.deleteAccountsLinkedToNino(otherAccount, Set.empty).value.futureValue
+      val result = sut.deleteAccountsLinkedToNino(otherAccount).value.futureValue
 
       result mustBe Right(())
     }
